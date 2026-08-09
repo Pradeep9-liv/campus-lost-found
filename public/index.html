@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Board - Campus Lost &amp; Found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark">📌</span>
+          <span class="brand-name">The Board</span>
+        </div>
+        <p class="brand-tag">
+          a lost &amp; found for people who look out for each other
+        </p>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="openFoundBtn" type="button">
+            I found something
+          </button>
+          <button class="btn btn-primary" id="openLostBtn" type="button">
+            I lost something
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">CAMPUS &amp; COMMUNITY NOTICE BOARD</p>
+          <h1>
+            Lost something?<br />Someone nearby may<br />have already found it.
+          </h1>
+          <p class="hero-sub">
+            Post it, search it, claim it - no logins, no waiting rooms. Just a
+            board that works the way the one outside the library used to.
+          </p>
+          <div class="hero-stats" id="heroStats" aria-live="polite">
+            <div class="stat">
+              <span class="stat-num" id="statOpen">-</span
+              ><span class="stat-label">active notices</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="statResolved">-</span
+              ><span class="stat-label">reunited</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="statTotal">-</span
+              ><span class="stat-label">total posted</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="board-section">
+        <div class="board-controls">
+          <div class="tabs" role="tablist" aria-label="Filter by type">
+            <button
+              class="tab active"
+              data-type=""
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              All
+            </button>
+            <button
+              class="tab"
+              data-type="lost"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              Lost
+            </button>
+            <button
+              class="tab"
+              data-type="found"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              Found
+            </button>
+          </div>
+
+          <div class="control-row">
+            <div class="search-wrap">
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search by item, place, keyword…"
+                aria-label="Search notices"
+              />
+            </div>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option value="electronics">Electronics</option>
+              <option value="bag">Bag / Backpack</option>
+              <option value="id-cards">ID / Cards / Documents</option>
+              <option value="keys">Keys</option>
+              <option value="clothing">Clothing / Accessories</option>
+              <option value="books">Books / Stationery</option>
+              <option value="jewelry">Jewelry</option>
+              <option value="other">Other</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="open">Still looking</option>
+              <option value="resolved">Reunited</option>
+              <option value="">All</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="board" class="board" aria-live="polite">
+          <!-- item cards injected here -->
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <p class="empty-title">The board's quiet right now.</p>
+          <p class="empty-sub">
+            Nothing matches those filters yet. Try clearing them, or be the
+            first to post.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Built for people who'd rather return a wallet than keep it. - The Board
+      </p>
+    </footer>
+
+    <!-- Post modal (Lost / Found) -->
+    <div class="modal-overlay" id="postModalOverlay" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="postModalTitle"
+      >
+        <button
+          class="modal-close"
+          id="closePostModal"
+          type="button"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+        <p class="eyebrow" id="postModalEyebrow">NEW NOTICE</p>
+        <h2 id="postModalTitle">I lost something</h2>
+
+        <form id="postForm">
+          <input type="hidden" id="typeField" name="type" value="lost" />
+
+          <label class="field">
+            <span class="field-label">What is it?</span>
+            <input
+              type="text"
+              id="titleField"
+              name="title"
+              placeholder="e.g. Black Wildcraft backpack"
+              required
+              maxlength="80"
+            />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Category</span>
+              <select id="categoryField" name="category" required>
+                <option value="" disabled selected>Choose one</option>
+                <option value="electronics">Electronics</option>
+                <option value="bag">Bag / Backpack</option>
+                <option value="id-cards">ID / Cards / Documents</option>
+                <option value="keys">Keys</option>
+                <option value="clothing">Clothing / Accessories</option>
+                <option value="books">Books / Stationery</option>
+                <option value="jewelry">Jewelry</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="field-label" id="locationLabel">Where lost</span>
+              <input
+                type="text"
+                id="locationField"
+                name="location"
+                placeholder="e.g. Block C canteen"
+                required
+                maxlength="80"
+              />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label" id="dateLabel">When (approx.)</span>
+            <input type="date" id="dateField" name="event_date" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Details</span>
+            <textarea
+              id="descriptionField"
+              name="description"
+              rows="3"
+              placeholder="Color, brand, distinguishing marks, anything that helps identify it…"
+              maxlength="400"
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Photo (optional)</span>
+            <input type="file" id="imageField" accept="image/*" />
+            <img id="imagePreview" hidden alt="Preview of uploaded photo" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Your name</span>
+              <input
+                type="text"
+                id="contactNameField"
+                name="contact_name"
+                placeholder="So they know who to reply to"
+                required
+                maxlength="60"
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">Contact info</span>
+              <input
+                type="text"
+                id="contactInfoField"
+                name="contact_info"
+                placeholder="Phone, email, or Instagram handle"
+                required
+                maxlength="120"
+              />
+            </label>
+          </div>
+
+          <p class="form-note" id="formNote">
+            This goes on the public board - only share contact info you're
+            comfortable posting.
+          </p>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+            Post to the board
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Detail modal -->
+    <div class="modal-overlay" id="detailModalOverlay" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailModalTitle"
+      >
+        <button
+          class="modal-close"
+          id="closeDetailModal"
+          type="button"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+        <div id="detailContent"><!-- injected --></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
