@@ -1,9 +1,16 @@
-// Seeds the board with realistic sample data for demos.
-// Run with: node seed.js
-// Safe to re-run - it appends fresh data on top of whatever exists.
-// To start clean first, delete lostfound.json before running this.
+// Seeds the board with demo data.
+// Safe to run multiple times: if data already exists, it does nothing.
 
 const db = require("./db");
+
+const existing = db.stats();
+
+if (existing.total > 0) {
+  console.log(
+    `Database already contains ${existing.total} items. Skipping seed.`,
+  );
+  process.exit(0);
+}
 
 const items = [
   {
@@ -72,18 +79,30 @@ const items = [
     contact_name: "Meera Iyer",
     contact_info: "meera.iyer@example.com",
   },
+  {
+    type: "lost",
+    title: "waterbottle",
+    category: "clothing",
+    location: "in classroom 201 in block B",
+    event_date: "2026-08-08",
+    description: "steel Milton, 1L capacity",
+    contact_name: "Pradeep",
+    contact_info: "srsyr@exam.com",
+  },
 ];
 
 console.log("Seeding the board...");
+
 const created = items.map((item) => db.insert(item));
+
 console.log(`Created ${created.length} items.`);
 
-// Mark one as already resolved so the demo shows the full lifecycle
-db.updateStatus(created[created.length - 1].id, "resolved");
-console.log(
-  `Marked item #${created[created.length - 1].id} ("${created[created.length - 1].title}") as reunited.`,
-);
+// Match the existing demo data:
+// #1 Black Wildcraft Backpack → resolved
+// #6 Silver hoop earring → resolved
+db.updateStatus(created[0].id, "resolved");
+db.updateStatus(created[5].id, "resolved");
 
-console.log(
-  '\nDone. Run "npm start" and open http://localhost:3000 to see the board.',
-);
+console.log("Marked demo items #1 and #6 as reunited.");
+
+console.log("Seed complete.");
